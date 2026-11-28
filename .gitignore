@@ -1,0 +1,15 @@
+# Artefactos generados localmente
+**/build/
+**/install/
+**/log/
+**/slprj/
+**/__pycache__/
+*.slxc
+*.asv
+*.bak
+*.bak_*
+*.backup
+*.pyc
+*~
+.DS_Store
+# No ignorar *.mat: los registros originales son material suplementario.

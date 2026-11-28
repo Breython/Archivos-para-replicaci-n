@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="pala_electromecanica">
+
+  <xacro:include filename="$(find pala_electromecanica_description)/urdf/materials.xacro" />
+  <xacro:include filename="$(find pala_electromecanica_description)/urdf/pala_electromecanica.trans" />
+
+  <link name="world" />
+
+  <joint name="world_to_base" type="fixed">
+    <origin xyz="0.974036 -4.874118 0" rpy="0 0 0" />
+    <parent link="world" />
+    <child link="base_link" />
+  </joint>
+
+  
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-1.6524584795898 4.90111276822643 1.68978671721522" rpy="0 0 0" />
+      <mass value="296788.20361507277" />
+      <inertia ixx="3026685.4230004954" iyy="2440488.905452928" izz="5071503.549901252" ixy="0.0" iyz="0.0" ixz="0.0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pala_electromecanica_description/meshes/base_link.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pintura_metalizada_con_motas_negro" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pala_electromecanica_description/meshes/base_link.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+
+  
+  <link name="caceta_link_1">
+    <inertial>
+      <origin xyz="0.7064026923990504 0.21308977028817466 3.856335798142134" rpy="0 0 0" />
+      <mass value="992195.4936298414" />
+      <inertia ixx="15360700.353790896" iyy="40604473.80447954" izz="35753459.56325486" ixy="0.0" iyz="0.0" ixz="0.0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.974036 -4.874118 -3.678132" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pala_electromecanica_description/meshes/caceta_link_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="recubrimiento_de_polvo_rugoso_amarillo" />
+    </visual>
+    <collision>
+      <origin xyz="0.974036 -4.874118 -3.678132" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pala_electromecanica_description/meshes/caceta_link_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+
+  
+  <link name="soporte_link_1">
+    <inertial>
+      <origin xyz="0.18486757012566635 -3.163261047411936e-05 -0.18100294637079628" rpy="0 0 0" />
+      <mass value="3602.747869028128" />
+      <inertia ixx="2935.7014341612266" iyy="1041.164916513558" izz="2926.0608402482294" ixy="0.0" iyz="0.0" ixz="0.0" />
+    </inertial>
+    <visual>
+      <origin xyz="11.123975 -4.905732 -11.847787" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pala_electromecanica_description/meshes/soporte_link_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="acero_galvanizado_pequeo" />
+    </visual>
+    
+  </link>
+
+  
+  <link name="mango_link_1">
+    <inertial>
+      <origin xyz="7.492397565898271 -1.734559236241835 6.873287734118364" rpy="0 0 0" />
+      <mass value="47994.28417740889" />
+      <inertia ixx="623035.3626459243" iyy="1187158.8357028973" izz="596557.5072265051" ixy="0.0" iyz="0.0" ixz="0.0" />
+    </inertial>
+    <visual>
+      <origin xyz="19.32615 -6.648256 -5.044622" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pala_electromecanica_description/meshes/mango_link_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pintura_metalizada_con_motas_negro" />
+    </visual>
+    
+  </link>
+
+  
+  <link name="balde_link_1">
+    <inertial>
+      <origin xyz="-10.115374841580717 0.13133900134113752 -9.422708511959105" rpy="0 0 0" />
+      <mass value="49419.27070864879" />
+      <inertia ixx="254819.5061242654" iyy="192395.2295430381" izz="271057.3218868657" ixy="0.0" iyz="0.0" ixz="0.0" />
+    </inertial>
+    <visual>
+      <origin xyz="10.328411 -4.774684 -12.250487" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pala_electromecanica_description/meshes/balde_link_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pintura_metalizada_con_motas_negro" />
+    </visual>
+    <collision>
+      <origin xyz="10.328411 -4.774684 -12.250487" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pala_electromecanica_description/meshes/balde_link_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+
+  
+  
+  <joint name="r1" type="revolute">
+    <origin xyz="-0.974036 4.874118 3.678132" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="caceta_link_1" />
+    <axis xyz="-0.0 -0.0 1.0" />
+    <limit upper="2.443461" lower="-2.443461" effort="100000000" velocity="2.0" />
+    <dynamics damping="50000.0" friction="10000.0" />
+  </joint>
+
+  
+  <!-- Eslabón de la Pluma (Frame {2} - Pie de Pluma) -->
+  <!-- Marco auxiliar D-H: la masa de la pluma pertenece a caceta_link_1.
+       No forma parte de la cadena fisica entre la cabina y el soporte. -->
+  <link name="pluma_link"/>
+
+  <!-- Articulación Fija en el Pie de la Pluma (Frame {2}) -->
+  <joint name="joint_pie_pluma" type="fixed">
+    <origin xyz="-4.870000 0.031614 0.521800" rpy="0 -2.175038 0" />
+    <parent link="caceta_link_1" />
+    <child link="pluma_link" />
+  </joint>
+
+  <!-- Articulación Shipper Shaft (Elevación Saddle Block / Frame {3}) -->
+  <joint name="r2" type="revolute">
+    <origin xyz="-10.149940544056 0.031614000000 8.169654515648" rpy="0 0 0" />
+    <parent link="caceta_link_1" />
+    <child link="soporte_link_1" />
+    <axis xyz="0.0 1.0 -0.0" />
+    <limit upper="0.872665" lower="-0.349066" effort="100000000" velocity="2.0" />
+    <dynamics damping="40000.0" friction="8000.0" />
+  </joint>
+
+  
+  <joint name="d1" type="prismatic">
+    <origin xyz="-8.202175 1.742524 -6.803165" rpy="0 0 0" />
+    <parent link="soporte_link_1" />
+    <child link="mango_link_1" />
+    <axis xyz="0.699442 -1.7e-05 0.71469" />
+    <limit upper="0.9" lower="-4.9" effort="100000000" velocity="2.0" />
+    <dynamics damping="30000.0" friction="0.0" />
+  </joint>
+
+  
+  <joint name="f1" type="fixed">
+    <origin xyz="8.997739 -1.873572 7.205865" rpy="0 0 0" />
+    <parent link="mango_link_1" />
+    <child link="balde_link_1" />
+  </joint>
+
+  <gazebo reference="f1">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+  
+  <gazebo reference="base_link">
+    <material>Gazebo/FlatBlack</material>
+    <self_collide>false</self_collide>
+  </gazebo>
+
+  <gazebo reference="caceta_link_1">
+    <material>Gazebo/Yellow</material>
+    <self_collide>false</self_collide>
+  </gazebo>
+
+  <gazebo reference="soporte_link_1">
+    <material>Gazebo/Yellow</material>
+    <self_collide>false</self_collide>
+  </gazebo>
+
+  <gazebo reference="mango_link_1">
+    <material>Gazebo/DarkGrey</material>
+    <self_collide>false</self_collide>
+  </gazebo>
+
+  <gazebo reference="balde_link_1">
+    <material>Gazebo/DarkGrey</material>
+    <self_collide>false</self_collide>
+  </gazebo>
+
+  
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <joint name="r1">
+      <command_interface name="effort" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+    <joint name="d1">
+      <command_interface name="effort" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+    <joint name="r2">
+      <command_interface name="effort" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+  </ros2_control>
+
+  
+  <gazebo>
+    <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+      <parameters>$(find pala_electromecanica_description)/config/controller.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>

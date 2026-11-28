@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="camion_minero">
+
+  <!-- Materiales para RViz y visualización -->
+  <material name="chasis_neumaticos">
+    <color rgba="0.12 0.12 0.12 1.0"/>
+  </material>
+
+  <material name="tolva_amarillo_minero">
+    <color rgba="0.88 0.52 0.03 1.0"/>
+  </material>
+
+  <material name="cabina_amarillo_brillante">
+    <color rgba="1.00 0.75 0.05 1.0"/>
+  </material>
+
+  <!-- Macro reutilizable para instanciar un camión minero en cualquier pose -->
+  <xacro:macro name="camion_minero_macro" params="prefix parent *origin">
+    
+    <joint name="${prefix}_joint_fijo" type="fixed">
+      <xacro:insert_block name="origin" />
+      <parent link="${parent}" />
+      <child link="${prefix}_link" />
+    </joint>
+
+    <link name="${prefix}_link">
+      <!-- 1. Chasis, ejes y neumáticos (gris oscuro/negro) -->
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://pala_electromecanica_description/meshes/camion/camion_chasis.obj" scale="1.0 1.0 1.0"/>
+        </geometry>
+        <material name="chasis_neumaticos"/>
+      </visual>
+
+      <!-- 2. Tolva de descarga (amarillo/naranja minero) -->
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://pala_electromecanica_description/meshes/camion/camion_tolva.obj" scale="1.0 1.0 1.0"/>
+        </geometry>
+        <material name="tolva_amarillo_minero"/>
+      </visual>
+
+      <!-- 3. Cabina de operación, pasamanos y escaleras (amarillo maquinaria) -->
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://pala_electromecanica_description/meshes/camion/camion_cabina.obj" scale="1.0 1.0 1.0"/>
+        </geometry>
+        <material name="cabina_amarillo_brillante"/>
+      </visual>
+    </link>
+
+    <!-- Propiedades Gazebo del enlace estático decorativo -->
+    <gazebo reference="${prefix}_link">
+      <static>true</static>
+    </gazebo>
+
+  </xacro:macro>
+
+</robot>

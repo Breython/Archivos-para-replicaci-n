@@ -1,0 +1,244 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="pala_mina_world">
+    <!-- Plugin para manejar el estado de las entidades (requerido para teletransportar el cable) -->
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so"/>
+
+    <!-- Configuración del motor de física ODE -->
+    <physics type="ode">
+      <real_time_update_rate>1000.0</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>50</iters>
+          <sor>1.3</sor>
+        </solver>
+        <constraints>
+          <cfm>0.0</cfm>
+          <erp>0.2</erp>
+          <contact_max_correcting_vel>100.0</contact_max_correcting_vel>
+          <contact_surface_layer>0.001</contact_surface_layer>
+        </constraints>
+      </ode>
+    </physics>
+
+    <!-- Iluminación Solar de Mina a Cielo Abierto -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- Iluminación de relleno frontal sobre el tajo -->
+    <light type="directional" name="luz_banco_mina">
+      <pose>-20 10 25 0 0.85 -0.5</pose>
+      <diffuse>0.85 0.80 0.75 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>0.6 -0.2 -0.77</direction>
+      <cast_shadows>true</cast_shadows>
+    </light>
+
+    <!-- ================================================================= -->
+    <!-- 1. PISO SÓLIDO EXCLUSIVO PARA LAS ORUGAS (CON COLISIÓN)           -->
+    <!-- ================================================================= -->
+    <!-- Sostiene físicamente el tren de rodaje de la máquina en Z = 0    -->
+    <model name="plataforma_solida_orugas">
+      <static>true</static>
+      <pose>0.0 4.9 -0.25 0 0 0</pose>
+      <link name="link_plataforma">
+        <collision name="collision_piso">
+          <geometry>
+            <box>
+              <size>24.0 16.0 0.5</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>3.0</mu>
+                <mu2>3.0</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>1e8</kp>
+                <kd>1e3</kd>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual_piso">
+          <geometry>
+            <box>
+              <size>24.0 16.0 0.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.24 0.22 1.0</ambient>
+            <diffuse>0.34 0.30 0.26 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ================================================================= -->
+    <!-- 2. TERRENO REALISTA DE MINA POR HEIGHTMAP (VISUAL ONLY)           -->
+    <!-- ================================================================= -->
+    <!-- Relieves reales con bancos aterrazados, talud rocoso y escombrera -->
+    <!-- CERO COLISIÓN: la pala puede cortar y extenderse sin interferencias-->
+    <model name="terreno_mina_heightmap">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link_terreno">
+        <visual name="visual_heightmap">
+          <geometry>
+            <heightmap>
+              <uri>model://pala_electromecanica_description/materials/textures/heightmap_mina.png</uri>
+              <size>160 160 20.0</size>
+              <pos>0 0 0</pos>
+              <texture>
+                <diffuse>file://media/materials/textures/dirt_diffusespecular.png</diffuse>
+                <normal>file://media/materials/textures/dirt_normal.png</normal>
+                <size>12</size>
+              </texture>
+              <texture>
+                <diffuse>file://media/materials/textures/fungus_diffusespecular.png</diffuse>
+                <normal>file://media/materials/textures/flat_normal.png</normal>
+                <size>16</size>
+              </texture>
+              <blend>
+                <min_height>1.5</min_height>
+                <fade_dist>4.0</fade_dist>
+              </blend>
+            </heightmap>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ================================================================= -->
+    <!-- 3. CAMIONES MINEROS DE EXTRACCIÓN (CAEX) REALISTAS A AMBOS LADOS   -->
+    <!-- ================================================================= -->
+    <!-- Operación de carguío minero en doble lado ("Double Backing")       -->
+    <!-- Ambos camiones con escala 1:1 realista (ultra-class ~240-300 t)    -->
+    <!-- Colores: Neumáticos/Chasis grafito, Tolva CAT amarillo/naranja,    -->
+    <!-- Cabina/Escaleras amarillo maquinaria brillante.                    -->
+    <!-- Decorativos: static=true, sin masa ni colisiones.                  -->
+
+    <!-- CAMIÓN IZQUIERDO (Giro de cabina de la pala a +90° = +1.5708 rad) -->
+    <!-- Estacionado en retroceso hacia -X, con la cabina mirando hacia +X (atrás de la pala) -->
+    <model name="camion_minero_izquierdo">
+      <static>true</static>
+      <pose>0.0 -22.5 0.0 0 0 0</pose>
+      <link name="link_camion_izq">
+        <!-- Chasis, ejes y neumáticos -->
+        <visual name="visual_chasis_izq">
+          <geometry>
+            <mesh>
+              <uri>model://pala_electromecanica_description/meshes/camion/camion_chasis.obj</uri>
+              <scale>1.0 1.0 1.0</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.08 0.08 0.08 1.0</ambient>
+            <diffuse>0.12 0.12 0.12 1.0</diffuse>
+            <specular>0.30 0.30 0.30 1.0</specular>
+          </material>
+        </visual>
+
+        <!-- Tolva minera de volteo -->
+        <visual name="visual_tolva_izq">
+          <geometry>
+            <mesh>
+              <uri>model://pala_electromecanica_description/meshes/camion/camion_tolva.obj</uri>
+              <scale>1.0 1.0 1.0</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.82 0.48 0.02 1.0</ambient>
+            <diffuse>0.88 0.52 0.03 1.0</diffuse>
+            <specular>0.35 0.35 0.35 1.0</specular>
+          </material>
+        </visual>
+
+        <!-- Cabina de operación, escaleras y pasamanos -->
+        <visual name="visual_cabina_izq">
+          <geometry>
+            <mesh>
+              <uri>model://pala_electromecanica_description/meshes/camion/camion_cabina.obj</uri>
+              <scale>1.0 1.0 1.0</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.95 0.70 0.02 1.0</ambient>
+            <diffuse>1.00 0.75 0.05 1.0</diffuse>
+            <specular>0.45 0.45 0.45 1.0</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- CAMIÓN DERECHO (Giro de cabina de la pala a -90° = -1.5708 rad) -->
+    <!-- Estacionado en retroceso hacia -X, con la cabina mirando hacia +X (atrás de la pala) -->
+    <model name="camion_minero_derecho">
+      <static>true</static>
+      <pose>0.0 22.5 0.0 0 0 0</pose>
+      <link name="link_camion_der">
+        <!-- Chasis, ejes y neumáticos -->
+        <visual name="visual_chasis_der">
+          <geometry>
+            <mesh>
+              <uri>model://pala_electromecanica_description/meshes/camion/camion_chasis.obj</uri>
+              <scale>1.0 1.0 1.0</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.08 0.08 0.08 1.0</ambient>
+            <diffuse>0.12 0.12 0.12 1.0</diffuse>
+            <specular>0.30 0.30 0.30 1.0</specular>
+          </material>
+        </visual>
+
+        <!-- Tolva minera de volteo -->
+        <visual name="visual_tolva_der">
+          <geometry>
+            <mesh>
+              <uri>model://pala_electromecanica_description/meshes/camion/camion_tolva.obj</uri>
+              <scale>1.0 1.0 1.0</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.82 0.48 0.02 1.0</ambient>
+            <diffuse>0.88 0.52 0.03 1.0</diffuse>
+            <specular>0.35 0.35 0.35 1.0</specular>
+          </material>
+        </visual>
+
+        <!-- Cabina de operación, escaleras y pasamanos -->
+        <visual name="visual_cabina_der">
+          <geometry>
+            <mesh>
+              <uri>model://pala_electromecanica_description/meshes/camion/camion_cabina.obj</uri>
+              <scale>1.0 1.0 1.0</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.95 0.70 0.02 1.0</ambient>
+            <diffuse>1.00 0.75 0.05 1.0</diffuse>
+            <specular>0.45 0.45 0.45 1.0</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Configuración inicial de la cámara en Gazebo -->
+    <gui fullscreen="0">
+      <camera name="camara_mina">
+        <pose>28.0 0.0 20.0 0 0.42 3.14159</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+
+  </world>
+</sdf>

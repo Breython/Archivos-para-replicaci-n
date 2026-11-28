@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<robot name="pala_electromecanica" xmlns:xacro="http://www.ros.org/wiki/xacro" >
+
+<transmission name="r1_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="r1">
+    <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="r1_actr">
+    <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<transmission name="d1_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="d1">
+    <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="d1_actr">
+    <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+<transmission name="r2_tran">
+  <type>transmission_interface/SimpleTransmission</type>
+  <joint name="r2">
+    <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+  </joint>
+  <actuator name="r2_actr">
+    <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    <mechanicalReduction>1</mechanicalReduction>
+  </actuator>
+</transmission>
+
+</robot>
