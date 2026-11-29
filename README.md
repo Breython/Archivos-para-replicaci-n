@@ -1,0 +1,195 @@
+# Modelado dinámico y evaluación del desempeño energético y de seguimiento de una pala eléctrica minera mediante control Backstepping
+
+**Autores:** Breython Henner Arana Puma y Luis Fernando Checasaca Zevallos.
+
+Repositorio de material suplementario para la reproducción de los modelos y experimentos de cosimulación MATLAB/Simulink–ROS 2/Gazebo descritos en el artículo. Se incluye el modelo geométrico y dinámico de la pala, los accionamientos equivalentes, los controladores Backstepping y los registros de simulación.
+
+## 1. Estructura del repositorio
+
+```text
+01_ROS2_Gazebo/
+└── src/                         # Paquete ROS 2, XACRO, mundo y guía de instalación
+02_Modelado/                     # Cinemática y generación simbólica de la dinámica
+└── generadas/                   # Funciones M, C, G y energía
+03_Control/
+├── integral/                    # Backstepping integral
+├── no_integral/                 # Backstepping no integral reajustado
+├── ablacion_ki0/                # Ablación de la acción integral
+└── robustez/                    # Sensibilidad a la resistencia de excavación
+```
+
+Los archivos `.slx` son las implementaciones de referencia de cada experimento. Los parámetros efectivos se almacenan en el **Model Workspace** de cada modelo y los algoritmos de control, terreno, accionamientos y energía se encuentran incorporados en sus bloques **MATLAB Function**. Los archivos `.m` externos de las carpetas de control incluyen funciones dinámicas necesarias y copias auxiliares de desarrollo que pueden corresponder a revisiones anteriores de los bloques internos. En caso de discrepancia entre una copia auxiliar y un bloque integrado, prevalece el contenido del SLX. No ejecutar `Parametros_Integralp3.m` como paso de inicialización ni reemplazar los bloques internos por copias externas para reproducir estos casos.
+
+## 2. Entorno de cosimulación
+
+| Componente | Configuración de referencia |
+|---|---|
+| Sistema operativo | Ubuntu 22.04 LTS |
+| MATLAB/Simulink | R2026a Update 5 |
+| ROS 2 | Humble Hawksbill |
+| Gazebo | Classic 11 |
+| Solucionador Simulink | ode4, paso fijo de 0.01 s |
+| Muestreo de control, terreno y publicación | 0.01 s |
+| Motor físico Gazebo | ODE / QuickStep |
+| Paso físico de Gazebo | 0.001 s |
+| Frecuencia de ros2_control | 100 Hz |
+| Reloj de simulación | Tiempo simulado de ROS 2/Gazebo |
+
+Se requiere MATLAB con Simulink y ROS Toolbox para la cosimulación; Symbolic Math Toolbox se requiere si se desea regenerar las funciones dinámicas simbólicas. La instalación de ROS 2 y las dependencias del simulador se describe en la [guía de instalación de Gazebo](01_ROS2_Gazebo/src/README.md).
+
+## 3. Instalación y arranque de Gazebo
+
+Descargar el repositorio:
+
+```bash
+git clone https://github.com/Breython/Archivos-para-replicaci-n.git
+cd Archivos-para-replicaci-n
+```
+
+Desde la raíz del repositorio, crear un espacio de trabajo ROS 2 nuevo y copiar el paquete:
+
+```bash
+mkdir -p ~/pala_ws
+cp -r 01_ROS2_Gazebo/src ~/pala_ws/
+cd ~/pala_ws/src
+chmod +x instalar_y_compilar.sh iniciar_simulacion.sh
+./instalar_y_compilar.sh
+```
+
+Si ya existe un espacio de trabajo `pala_ws`, revisar su contenido antes de copiar los archivos para evitar mezclar versiones. Seguir la guía de instalación anterior en caso de utilizar una instalación manual.
+
+Iniciar la simulación en una terminal:
+
+```bash
+cd ~/pala_ws
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+ros2 launch pala_electromecanica_description gazebo.launch.py
+```
+
+Comprobar en otra terminal, con el entorno ROS 2 cargado, que se publican los estados articulares y que el controlador de esfuerzo está disponible:
+
+```bash
+ros2 topic list
+ros2 topic echo /joint_states --once
+ros2 control list_controllers
+```
+
+Los tópicos principales utilizados por la cosimulación son:
+
+| Tópico | Tipo de mensaje |
+|---|---|
+| `/joint_states` | `sensor_msgs/msg/JointState` |
+| `/effort_controller/commands` | `std_msgs/msg/Float64MultiArray` |
+
+El orden del comando de esfuerzo ROS es `[r1, d1, r2]`, correspondiente a giro, empuje y elevación. El orden de las coordenadas activas del artículo es `[θ1, θ3, d4]`, correspondiente a giro, elevación y empuje.
+
+## 4. Modelado cinemático y dinámico
+
+La carpeta [`02_Modelado`](02_Modelado) contiene los parámetros físicos, las transformaciones cinemáticas y las funciones dinámicas de la planta reducida. Para regenerar simbólicamente las matrices, abrir MATLAB en dicha carpeta y ejecutar:
+
+```matlab
+Generar_Dinamica_Pala3
+```
+
+Las funciones generadas de inercia, Coriolis y gravedad se encuentran en `02_Modelado/generadas`. Las carpetas de cada experimento contienen sus propias copias de `Matriz_M3.m`, `Matriz_C3.m` y `Vector_G3.m`. No se necesita regenerarlas para utilizar los modelos publicados.
+
+## 5. Selección de los experimentos
+
+| Experimento | Carpeta | Modelo Simulink | Registro de referencia |
+|---|---|---|---|
+| Integral | `integral` | [`backes_int.slx`](03_Control/integral/backes_int.slx) | [`out1.mat`](03_Control/integral/out1.mat) |
+| No integral reajustado | `no_integral` | [`backes_no_integral.slx`](03_Control/no_integral/backes_no_integral.slx) | [`out1.mat`](03_Control/no_integral/out1.mat) |
+| Ablación | `ablacion_ki0` | [`backes_no_int_ki0.slx`](03_Control/ablacion_ki0/backes_no_int_ki0.slx) | [`out1_ki0.mat`](03_Control/ablacion_ki0/out1_ki0.mat) |
+| Robustez nominal | `robustez` | [`backes_int_robustez.slx`](03_Control/robustez/backes_int_robustez.slx) | [`robusto0.mat`](03_Control/robustez/robusto0.mat) |
+| Robustez +10 % | `robustez` | [`backes_int_robustez.slx`](03_Control/robustez/backes_int_robustez.slx) | [`out1robusto10.mat`](03_Control/robustez/out1robusto10.mat) |
+
+Para la ablación también se dispone de `03_Control/ablacion_ki0/out1.mat`, correspondiente al registro integral de referencia. Los nombres de los archivos `out1.mat` se repiten en diferentes carpetas; deben identificarse siempre por su ruta completa. Los registros adicionales de la carpeta `robustez` no deben confundirse con el par nominal/+10 % indicado en la tabla.
+
+Las ganancias de las tres coordenadas activas, en orden giro, elevación y empuje, son:
+
+| Configuración | Kp | Ki | Kd |
+|---|---|---|---|
+| Integral | diag(2.66, 4, 8.5) | diag(1.77, 4, 7) | diag(10, 10, 65) |
+| No integral reajustado | diag(2.66, 4, 1) | 0 | diag(10, 10, 800000) |
+| Ablación | diag(2.66, 4, 8.5) | 0 | diag(10, 10, 65) |
+| Robustez | diag(2.66, 4, 8.5) | diag(1.77, 4, 7) | diag(10, 10, 65) |
+
+Algunas interfaces internas conservan vectores de cuatro componentes por compatibilidad. La segunda coordenada permanece restringida y no participa en el control; las coordenadas activas se extraen mediante los índices `[1,3,4]`.
+
+## 6. Ejecución de cada modelo
+
+1. Iniciar Gazebo y verificar que los tópicos ROS 2 se encuentran disponibles.
+2. Abrir MATLAB en la carpeta específica del experimento, dentro de `03_Control`. Evitar agregar simultáneamente al path todas las carpetas de control, ya que contienen funciones con nombres repetidos.
+3. Abrir el archivo SLX indicado en la tabla. Verificar las ganancias en el Model Workspace (Model Explorer) y la configuración del solucionador.
+4. Comprobar que MATLAB y Gazebo utilizan el mismo dominio ROS 2 y que existe comunicación entre ambos entornos.
+5. Ejecutar el modelo desde Simulink, sin ejecutar simultáneamente el nodo de demostración de movimiento ni otros publicadores de esfuerzos.
+6. Permitir que se complete el posicionamiento inicial y los dos ciclos de excavación, transporte y descarga. Comprobar el retorno a la condición final y las señales registradas.
+7. Guardar los resultados nuevos con un nombre distinto de los registros originales. Reiniciar Gazebo y detener/cerrar el modelo antes de comenzar otro caso, de modo que se restablezcan los estados iniciales y persistentes.
+
+Por ejemplo, desde la carpeta `03_Control/integral`, abrir el modelo mediante:
+
+```matlab
+open_system('backes_int.slx')
+```
+
+El horizonte de planificación de referencia es de 300 s para los casos generales y 400 s para la ablación. El `StopTime` guardado en cada SLX puede ser más corto que ese horizonte: en particular, el modelo integral publicado está configurado con 236 s. Si es necesario, puede ampliarse el tiempo máximo para completar los dos ciclos. El tiempo operativo efectivo se determina a partir de las señales de fase y ciclo, y no se identifica automáticamente con el `StopTime` del modelo. Al comparar ejecuciones, mantener los mismos criterios de inicio y final de la etapa operativa.
+
+## 7. Reproducción de la prueba de sensibilidad (+10 %)
+
+Abrir `03_Control/robustez/backes_int_robustez.slx`. Dentro del bloque MATLAB Function `Modelo_Terreno_Pala`, localizar la variable `gamma_F`, identificada en la sección de parámetros de robustez.
+
+Para el caso nominal:
+
+```matlab
+gamma_F = 1.00;
+```
+
+Para el caso perturbado:
+
+```matlab
+gamma_F = 1.10;
+```
+
+El modelo publicado está guardado en la configuración nominal. Realizar ambas ejecuciones por separado y conservar los demás parámetros y ganancias. Utilizar una copia del modelo si se desea mantener intacta la versión nominal del repositorio.
+
+La perturbación nominal compensada por el controlador y la perturbación real incorporada al comando enviado a Gazebo se calculan separadamente:
+
+```matlab
+tau_terreno      = Q_corte + Q_peso;
+tau_terreno_real = gamma_F*Q_corte + Q_peso;
+```
+
+Solo se incrementa la resistencia al corte. El peso de la carga y la estimación nominal del controlador permanecen sin ese incremento. Para el caso perturbado, el residual no compensado equivale a `0.10*Q_corte`.
+
+Los registros utilizados para la comparación nominal/+10 % son `robusto0.mat` y `out1robusto10.mat`, respectivamente.
+
+## 8. Criterios de medición y análisis de los resultados
+
+Los bloques internos `Actuadores_Pala` y `Potencia_aplicada` implementan la conversión de esfuerzos, los límites de par/potencia, las eficiencias de transmisión y la potencia eléctrica estimada. La fuerza efectiva de empuje incorpora la contribución axial del cable. La potencia mecánica se obtiene del par efectivo del motor y su velocidad angular.
+
+La potencia instantánea se calcula también durante el posicionamiento inicial; la acumulación de energía se restringe a la etapa operativa de dos ciclos. Se utilizan las mismas convenciones y criterios de medición para las configuraciones comparadas. La energía potencialmente regenerable no constituye una medición de energía efectivamente recuperada en una máquina real.
+
+Los archivos `.mat` permiten consultar los registros de las ejecuciones originales sin volver a ejecutar la cosimulación. Para inspeccionar las variables almacenadas, por ejemplo, desde la raíz del repositorio:
+
+```matlab
+archivo = fullfile('03_Control','integral','out1.mat');
+whos('-file', archivo)
+registro = load(archivo);
+```
+
+El análisis debe conservar las definiciones, unidades y ventanas temporales de los indicadores especificados en el artículo. Deben distinguirse la comparación principal entre controladores sintonizados independientemente, la ablación con ganancias proporcional y derivativa idénticas, y la prueba de sensibilidad con resistencia adicional no compensada.
+
+La reconstrucción automática de todas las figuras, tablas e indicadores requiere asimismo los scripts de posprocesamiento empleados para generar los resultados del artículo. Los modelos y registros de simulación se suministran en las carpetas anteriores; consultar los scripts de análisis cuando estén disponibles como material suplementario.
+
+## 9. Alcance y limitaciones
+
+El modelo es una representación equivalente para evaluación mediante cosimulación. No incorpora inercias de los rotores ni las contribuciones inerciales de la carga útil en las matrices nominales; el efecto gravitatorio del material se incorpora como esfuerzo externo. Los rendimientos se consideran constantes, los límites de los accionamientos son estimados y la resistencia del terreno se modela mediante una ley equivalente sin calibración geotécnica experimental.
+
+La demostración de estabilidad corresponde al modelo nominal en tiempo continuo bajo las hipótesis del artículo. Los resultados de sensibilidad se restringen a los escenarios evaluados y no constituyen una demostración formal de estabilidad robusta ante perturbaciones arbitrarias. Las diferencias en el instante de recepción de los estados y en las transiciones de fase pueden producir variaciones entre ejecuciones de cosimulación.
+
+## 10. Referencia del trabajo
+
+B. H. Arana Puma y L. F. Checasaca Zevallos, «Modelado dinámico y evaluación del desempeño energético y de seguimiento de una pala eléctrica minera mediante control Backstepping».
+
+Repositorio: <https://github.com/Breython/Archivos-para-replicaci-n>.
