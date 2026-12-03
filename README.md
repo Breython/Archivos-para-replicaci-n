@@ -94,6 +94,14 @@ Los tópicos principales utilizados por la cosimulación son:
 
 El orden del comando de esfuerzo ROS es `[r1, d1, r2]`, correspondiente a giro, empuje y elevación. El orden de las coordenadas activas del artículo es `[θ1, θ3, d4]`, correspondiente a giro, elevación y empuje.
 
+### 3.1. Tratamiento de interrupciones de comunicación
+
+Procesamos los estados articulares suponiendo el orden establecido en la configuración ROS 2 del modelo publicado. Antes de iniciar la cosimulación, comprobamos la correspondencia entre los nombres y el orden de las articulaciones recibidas en `/joint_states` y los esperados por el modelo.
+
+Consideramos un tiempo máximo de 0.5 s sin recibir estados articulares nuevos para detectar fallos de comunicación. Ante la señal de fallo, el bloque MATLAB Function `Preparar_Msg_ROS2` mantiene el último comando neto válido, que incluye los esfuerzos efectivos de los accionamientos y las perturbaciones externas. Esta retención del comando no equivale a un frenado ni a una parada mecánica segura.
+
+Limitamos este tratamiento al entorno de cosimulación. No constituye una estrategia de seguridad industrial validada ni una comprobación experimental del comportamiento de una pala eléctrica real ante la pérdida de comunicación.
+
 ## 4. Modelado cinemático y dinámico
 
 En la carpeta [`02_Modelado`](02_Modelado) incluimos los parámetros físicos, las transformaciones cinemáticas y las funciones dinámicas de la planta reducida. Para regenerar simbólicamente las matrices, abrimos MATLAB en dicha carpeta y ejecutamos:
