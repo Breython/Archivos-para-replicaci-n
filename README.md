@@ -17,9 +17,14 @@ En este repositorio compartimos el material suplementario para reproducir los mo
 ├── ablacion_ki0/                # Ablación de la acción integral
 └── robustez/                    # Sensibilidad a la resistencia de excavación
     └── pruebas_preliminares/    # Registros de desarrollo, no definitivos
+04_Auxiliares_desarrollo/         # Copias MATLAB externas de desarrollo
+├── integral/
+├── no_integral/
+├── ablacion_ki0/
+└── robustez/
 ```
 
-Utilizamos los archivos `.slx` como implementaciones de referencia de cada experimento. Almacenamos los parámetros efectivos en el **Model Workspace** de cada modelo e incorporamos los algoritmos de control, terreno, accionamientos y energía en sus bloques **MATLAB Function**. Incluimos en las carpetas de control funciones dinámicas necesarias y copias auxiliares de desarrollo en formato `.m`, que pueden corresponder a revisiones anteriores de los bloques internos. En caso de discrepancia entre una copia auxiliar y un bloque integrado, prevalece el contenido del SLX. No ejecutar `Parametros_Integralp3.m` como paso de inicialización ni reemplazar los bloques internos por copias externas para reproducir estos casos.
+Utilizamos los archivos `.slx` como implementaciones de referencia de cada experimento. Almacenamos los parámetros efectivos en el **Model Workspace** de cada modelo e incorporamos los algoritmos de control, terreno, accionamientos y energía en sus bloques **MATLAB Function**. Conservamos junto a cada modelo las funciones externas `Matriz_M3.m`, `Matriz_C3.m` y `Vector_G3.m`, invocadas por el bloque `evaluador_dinamico`, así como las dependencias de comunicación ROS 2. Separamos las copias auxiliares de desarrollo en [`04_Auxiliares_desarrollo`](04_Auxiliares_desarrollo/README.md), sin alterar su contenido. Algunas corresponden a revisiones anteriores de los bloques internos y no representan la configuración definitiva. Para reproducir los experimentos, utilizar el SLX y su carpeta de ejecución, no agregar la carpeta de auxiliares al path de MATLAB ni ejecutar `Parametros_Integralp3.m` como inicialización.
 
 ## 2. Entorno de cosimulación
 
