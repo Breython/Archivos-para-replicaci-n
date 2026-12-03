@@ -16,6 +16,7 @@ Repositorio de material suplementario para la reproducción de los modelos y exp
 ├── no_integral/                 # Backstepping no integral reajustado
 ├── ablacion_ki0/                # Ablación de la acción integral
 └── robustez/                    # Sensibilidad a la resistencia de excavación
+    └── pruebas_preliminares/    # Registros de desarrollo, no definitivos
 ```
 
 Los archivos `.slx` son las implementaciones de referencia de cada experimento. Los parámetros efectivos se almacenan en el **Model Workspace** de cada modelo y los algoritmos de control, terreno, accionamientos y energía se encuentran incorporados en sus bloques **MATLAB Function**. Los archivos `.m` externos de las carpetas de control incluyen funciones dinámicas necesarias y copias auxiliares de desarrollo que pueden corresponder a revisiones anteriores de los bloques internos. En caso de discrepancia entre una copia auxiliar y un bloque integrado, prevalece el contenido del SLX. No ejecutar `Parametros_Integralp3.m` como paso de inicialización ni reemplazar los bloques internos por copias externas para reproducir estos casos.
@@ -104,7 +105,7 @@ Las funciones generadas de inercia, Coriolis y gravedad se encuentran en `02_Mod
 | Robustez nominal | `robustez` | [`backes_int_robustez.slx`](03_Control/robustez/backes_int_robustez.slx) | [`robusto0.mat`](03_Control/robustez/robusto0.mat) |
 | Robustez +10 % | `robustez` | [`backes_int_robustez.slx`](03_Control/robustez/backes_int_robustez.slx) | [`out1robusto10.mat`](03_Control/robustez/out1robusto10.mat) |
 
-Para la ablación también se dispone de `03_Control/ablacion_ki0/out1.mat`, correspondiente al registro integral de referencia. Los nombres de los archivos `out1.mat` se repiten en diferentes carpetas; deben identificarse siempre por su ruta completa. Los registros adicionales de la carpeta `robustez` no deben confundirse con el par nominal/+10 % indicado en la tabla.
+Para la ablación también se dispone de `03_Control/ablacion_ki0/out1.mat`, correspondiente al registro integral de referencia. Los nombres de los archivos `out1.mat` se repiten en diferentes carpetas; deben identificarse siempre por su ruta completa. Los registros preliminares de +10 % y +20 % se conservan en [`03_Control/robustez/pruebas_preliminares`](03_Control/robustez/pruebas_preliminares/README.md), separados de los registros definitivos.
 
 Las ganancias de las tres coordenadas activas, en orden giro, elevación y empuje, son:
 
@@ -163,6 +164,20 @@ tau_terreno_real = gamma_F*Q_corte + Q_peso;
 Solo se incrementa la resistencia al corte. El peso de la carga y la estimación nominal del controlador permanecen sin ese incremento. Para el caso perturbado, el residual no compensado equivale a `0.10*Q_corte`.
 
 Los registros utilizados para la comparación nominal/+10 % son `robusto0.mat` y `out1robusto10.mat`, respectivamente.
+
+### 7.1. Tolerancias de llegada y trazabilidad de las pruebas
+
+El bloque interno `generador_trayectorias` aplica las siguientes tolerancias en el orden giro, elevación y empuje:
+
+| Magnitud | Base | Secundaria tras 8 s de espera |
+|---|---|---|
+| Posición (rad, rad, m) | [0.08, 0.08, 0.20] | [0.12, 0.12, 0.45] |
+| Velocidad (rad/s, rad/s, m/s) | [0.02, 0.02, 0.05] | [0.04, 0.04, 0.06] |
+
+El tiempo base de asentamiento es de 2 s. La flexibilización se aplica a las condiciones de transición del generador; no sustituye la comprobación de llegada del bloque de terreno para iniciar la descarga. Estos parámetros están presentes en los cuatro modelos SLX publicados. Para comparar los escenarios de robustez, se conserva la misma configuración y solo se modifica `gamma_F`.
+
+Los registros `out1robustez10.mat` y `out1robustez20.mat` corresponden, según el historial de desarrollo de los autores, a pruebas preliminares anteriores a dicha flexibilización, con ciclos incompletos y material residual. Se conservan, sin modificar sus datos, en la [carpeta de pruebas preliminares](03_Control/robustez/pruebas_preliminares/README.md), donde se detallan su procedencia conocida y las limitaciones de su trazabilidad. La prueba preliminar del 20 % también presenta saturación. La evaluación definitiva del artículo se limita al par nominal/+10 %; no se afirma éxito para +20 %.
+
 
 ## 8. Criterios de medición y análisis de los resultados
 
