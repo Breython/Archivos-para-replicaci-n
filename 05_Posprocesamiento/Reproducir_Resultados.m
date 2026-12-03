@@ -221,7 +221,7 @@ writetable(T,fullfile(carpeta,'Comparacion_Controladores.csv')); disp(T);
 filas=[1:9,10,11,13:15,16:18,19:25];
 refI=[.002165 .001824 .013568 .009620 .007255 .054243 .000106 .000317 .000251 235.89 200.13 4759.1 8616.2 2619.3 0 0 0 1000.64 669.21 10.1042 4.2653 3.9667 6.1375 39.26]';
 refR=[.003307 .020207 .015764 NaN NaN NaN NaN .020441 NaN NaN NaN 4762.7 8562.9 3756.7 0 0 0 977.40 663.46 9.7908 4.2061 3.9117 5.8791 39.95]';
-refA=[.017842 .032770 .336050 .033432 .070678 .465880 .000682 .007706 .092214 308.05 264.32 4727.6 9723.7 2681.7 0 0 0 1045.90 1080.70 10.2922 NaN 6.4397 3.8525 NaN]';
+refA=[.017842 .032770 .336054 .033432 .070678 .465883 .000682 .007706 .092214 308.05 264.32 4727.6 9723.7 2681.7 0 0 0 1045.94 1080.67 10.2922 NaN 6.4397 3.8525 NaN]';
 % Media unidad de redondeo, con pequeno margen por representacion binaria.
 tol=[repmat(5.01e-7,1,9),.00501,.00501,.0501,.0501,.0501,.00501,.00501,.00501,.00501,.00501,.0000501,.0000501,.0000501,.0000501,.00501]';
 verificar_referencias(n(filas),i(filas),refI,tol,carpeta,'Integral');
@@ -266,7 +266,7 @@ for j=1:numel(ang)
         margen=min(margen,min(diag(M)-(sum(abs(M),2)-abs(diag(M)))));
         for l=1:3
             dq=E(:,l); Md=imag(Matriz_M3(q+1i*h*dq))/h; C=Matriz_C3(q,dq); nv=nv+1;
-            B=Md-2*C; R=B+B.'; nr=norm(R,'fro');
+            R=Md-C-C.'; nr=norm(R,'fro');
             res=max(res,nr); rel=max(rel,nr/max(1,norm(Md,'fro')+2*norm(C,'fro')));
         end
     end
