@@ -5,16 +5,15 @@ Nodo de Cinemática y Visualización Dinámica del Cable de Levante (Hoist Cable
 Pala Electromecánica Minera 1390T
 
 Mejoras visuales y cinemáticas:
-1. Publica en tiempo real el ángulo alpha_1 y la longitud del cable hacia Simulink.
-2. Extremos exactamente delimitados:
+1. Publicamos en tiempo real el ángulo alpha_1 y la longitud del cable hacia Simulink.
+2. Delimitamos los extremos:
    - Extremo inferior: candado del balde (pos_candado).
    - Extremo superior: poleas de la pluma (P_polea).
-   - Cero proyección hacia el cielo o más allá de la polea.
-3. Cero parpadeo (Anti-Flicker con Doble Búfer + Seguimiento Continuo):
-   - Actualiza la orientación y posición de la entidad activa a alta frecuencia (30 Hz) vía /set_entity_state.
-   - Cuando la longitud varía, genera la nueva entidad en segundo plano ANTES de retirar la anterior
-     (Doble Búfer A/B). De esta manera el cable NUNCA desaparece de la pantalla y la apariencia es
-     la de un cable continuo, permanentemente tensado y sin parpadeos.
+   - Evitamos prolongar el cable más allá de la polea.
+3. Reducimos el parpadeo mediante doble búfer y seguimiento continuo:
+   - Actualizamos la orientación y posición de la entidad activa a alta frecuencia (30 Hz) vía /set_entity_state.
+   - Cuando la longitud varía, generamos la nueva entidad antes de retirar la anterior
+     (Doble Búfer A/B). Con este procedimiento buscamos mantener la continuidad visual del cable.
 """
 
 import rclpy
@@ -60,41 +59,41 @@ class AnguloCableNode(Node):
     def __init__(self):
         super().__init__('angulo_cable_node')
         
-        # Suscripción a estados articulares y publicaciones para Simulink
+        # Nos suscribimos a los estados articulares y publicamos señales para Simulink
         self.sub = self.create_subscription(JointState, '/joint_states', self.cb_joints, 10)
         self.pub_phi = self.create_publisher(Float64, '/pala/angulo_cable', 10)
         self.pub_len = self.create_publisher(Float64, '/pala/longitud_cable', 10)
 
-        # Geometría cinemática de la pala (en marco caceta_link_1)
-        self.P_polea  = np.array([-17.565, 0.030, 16.513])  # Centro exacto de las poleas de pluma
-        self.P_pivote = np.array([-10.150, 0.032,  8.170])  # Shipper shaft / pivote r2
-        self.P_d1_0   = np.array([  0.796, -0.131, 0.403])  # Origen relativo d1
-        self.u_d1     = np.array([ 0.6994,  0.000, 0.7147]) # Vector unitario de avance mango
-        self.P_bail   = np.array([ -8.500,  0.000, -6.500]) # Candado / enganche en el balde
+        # Definimos la geometría cinemática de la pala en el marco caceta_link_1
+        self.P_polea  = np.array([-17.565, 0.030, 16.513])  # Ubicamos el centro de las poleas de la pluma
+        self.P_pivote = np.array([-10.150, 0.032,  8.170])  # Ubicamos el shipper shaft o pivote r2
+        self.P_d1_0   = np.array([  0.796, -0.131, 0.403])  # Definimos el origen relativo de d1
+        self.u_d1     = np.array([ 0.6994,  0.000, 0.7147]) # Definimos el vector unitario de avance del mango
+        self.P_bail   = np.array([ -8.500,  0.000, -6.500]) # Ubicamos el enganche del balde
 
-        # Variables de estado más reciente
+        # Almacenamos las variables del estado más reciente
         self.latest_pos_candado = None
         self.latest_v_cable = None
         self.latest_center = None
         self.latest_q = None
         self.latest_L_cable = None
 
-        # Clientes de servicios Gazebo
+        # Creamos los clientes de servicios de Gazebo
         self.spawn_client = self.create_client(SpawnEntity, '/spawn_entity')
         self.delete_client = self.create_client(DeleteEntity, '/delete_entity')
         self.set_state_client = self.create_client(SetEntityState, '/set_entity_state')
 
-        # Doble búfer para eliminación total del parpadeo
+        # Utilizamos doble búfer para reducir el parpadeo
         self.buf_names = ["cable_visual_A", "cable_visual_B"]
         self.active_idx = 0
         self.rendered_len = None
         self.is_swapping = False
         self.first_spawn = True
 
-        # Timer 1: Seguimiento continuo de postura a 30 Hz (suave, sin parpadeo)
+        # Actualizamos la postura continuamente a 30 Hz
         self.timer_pose = self.create_timer(1.0 / 30.0, self.update_pose)
 
-        # Timer 2: Verificación de cambio de longitud cada 0.16s (swap sin desaparición)
+        # Comprobamos el cambio de longitud cada 0.16 s para intercambiar las entidades
         self.timer_length = self.create_timer(0.16, self.check_length_update)
 
         self.get_logger().info("Nodo de cable iniciado: Doble Búfer Anti-Parpadeo activo (0.16s / 30Hz).")
@@ -131,11 +130,11 @@ class AnguloCableNode(Node):
             self.spawn_initial()
             return
 
-        # Si la longitud no ha variado significativamente (< 2 cm), el cilindro actual es perfecto
+        # Conservamos el cilindro actual si la longitud cambia menos de 2 cm
         if self.rendered_len is not None and abs(self.latest_L_cable - self.rendered_len) < 0.02:
             return
 
-        # Realizar swap fluido con doble búfer
+        # Intercambiamos las entidades mediante doble búfer
         self.swap_buffer()
 
     def spawn_initial(self):
@@ -191,18 +190,18 @@ class AnguloCableNode(Node):
         req_spawn.initial_pose.orientation.z = float(q[2])
         req_spawn.initial_pose.orientation.w = float(q[3])
 
-        # PASO 1: Spawn del nuevo cable MIENTRAS el viejo sigue en pantalla
+        # Paso 1: insertamos el cable nuevo mientras mantenemos visible el anterior
         future_spawn = self.spawn_client.call_async(req_spawn)
         future_spawn.add_done_callback(lambda f: self.on_next_spawned(f, old_name, next_idx, L))
 
     def on_next_spawned(self, future, old_name, next_idx, L):
         try:
             _ = future.result()
-            # El nuevo cable ya existe en el grafo de escena
+            # Comprobamos que el cable nuevo ya existe en la escena
             self.active_idx = next_idx
             self.rendered_len = L
 
-            # PASO 2: Ahora retiramos el modelo previo (sin lapsos vacíos en pantalla)
+            # Paso 2: retiramos el modelo previo después de insertar el nuevo
             req_del = DeleteEntity.Request()
             req_del.name = old_name
             fut_del = self.delete_client.call_async(req_del)
@@ -227,7 +226,7 @@ class AnguloCableNode(Node):
             r2 = msg.position[msg.name.index('r2')]
             d1 = msg.position[msg.name.index('d1')]
 
-            # Matriz de rotación de elevación (alrededor de Y)
+            # Calculamos la matriz de rotación de elevación alrededor de Y
             Ry = np.array([[np.cos(r2), 0, np.sin(r2)],
                            [0, 1, 0],
                            [-np.sin(r2), 0, np.cos(r2)]])
@@ -240,14 +239,14 @@ class AnguloCableNode(Node):
             if L_cable < 0.5:
                 return
 
-            # Ángulo alpha_1 entre mango y cable para control en Simulink
+            # Calculamos el ángulo alpha_1 entre mango y cable para Simulink
             cos_phi = np.clip(np.dot(u_mango, v_cable) / L_cable, -1.0, 1.0)
             phi = float(np.arccos(cos_phi))
 
             self.pub_phi.publish(Float64(data=phi))
             self.pub_len.publish(Float64(data=L_cable))
 
-            # Cálculo de postura exacta: centro geométrico y orientación
+            # Calculamos el centro geométrico y la orientación del cable
             v_norm = v_cable / L_cable
             center = pos_candado + (v_cable / 2.0)
 

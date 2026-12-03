@@ -17,7 +17,7 @@ install(
   DESTINATION share/${PROJECT_NAME}
 )
 
-# Instalar scripts de prueba si existen
+# Instalamos los scripts de prueba si existen
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/scripts")
   install(
     DIRECTORY scripts/

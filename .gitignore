@@ -1,4 +1,4 @@
-# Artefactos generados localmente
+# Excluimos los artefactos generados localmente
 **/build/
 **/install/
 **/log/
@@ -12,4 +12,4 @@
 *.pyc
 *~
 .DS_Store
-# No ignorar *.mat: los registros originales son material suplementario.
+# Conservamos los archivos *.mat: los registros originales son material suplementario.

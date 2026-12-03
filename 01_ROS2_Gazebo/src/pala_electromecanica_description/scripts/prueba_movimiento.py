@@ -3,7 +3,7 @@
 """
 Script de Demostración y Prueba de Movimiento de la Pala Electromecánica
 ========================================================================
-Publica esfuerzos en /effort_controller/commands y lee /joint_states
+Publicamos esfuerzos en /effort_controller/commands y leemos /joint_states
 para mover las articulaciones:
   - r1: Giro de la caceta (revoluta)
   - d1: Empuje/avance de la cuchara (prismática)
@@ -27,11 +27,11 @@ class PalaTestController(Node):
         self.vel = {'r1': 0.0, 'd1': 0.0, 'r2': 0.0}
         self.ready = False
         
-        # Ganancias PD para seguimiento de posición suave en simulación
+        # Definimos las ganancias PD para el seguimiento de posición en simulación
         self.kp = {'r1': 2.5e6, 'd1': 1.8e6, 'r2': 3.0e6}
         self.kd = {'r1': 4.0e5, 'd1': 3.0e5, 'r2': 5.0e5}
         
-        self.timer = self.create_timer(0.02, self.control_loop) # 50 Hz
+        self.timer = self.create_timer(0.02, self.control_loop) # Ejecutamos el lazo a 50 Hz
         self.t_start = time.time()
         self.get_logger().info("=== Nodo de Prueba de Movimiento Iniciado ===")
         self.get_logger().info("Esperando estados de /joint_states...")
@@ -53,17 +53,17 @@ class PalaTestController(Node):
         
         t = time.time() - self.t_start
         
-        # Generar trayectorias suaves armónicas de demostración
-        # r1: Rotación de caceta [-0.6 rad a +0.6 rad]
+        # Generamos trayectorias armónicas de demostración
+        # Variamos r1 (giro) entre -0.6 y +0.6 rad
         target_r1 = 0.5 * math.sin(0.25 * t)
         
-        # r2: Elevación del soporte [0.0 rad a +0.45 rad]
+        # Variamos r2 (elevación) entre 0.0 y +0.45 rad
         target_r2 = 0.22 + 0.20 * math.sin(0.35 * t)
         
-        # d1: Empuje/avance de la cuchara [-2.5 m a -0.5 m]
+        # Variamos d1 (empuje) entre -2.5 y -0.5 m
         target_d1 = -1.5 + 1.0 * math.sin(0.30 * t)
         
-        # Controlador PD por articulación
+        # Aplicamos el controlador PD por articulación
         e_r1 = target_r1 - self.pos['r1']
         u_r1 = self.kp['r1'] * e_r1 - self.kd['r1'] * self.vel['r1']
         
@@ -73,17 +73,17 @@ class PalaTestController(Node):
         e_r2 = target_r2 - self.pos['r2']
         u_r2 = self.kp['r2'] * e_r2 - self.kd['r2'] * self.vel['r2']
         
-        # Saturación de esfuerzos de seguridad
+        # Limitamos los esfuerzos aplicados
         u_r1 = max(-2e7, min(2e7, u_r1))
         u_d1 = max(-2e7, min(2e7, u_d1))
         u_r2 = max(-3e7, min(3e7, u_r2))
         
         msg = Float64MultiArray()
-        # Orden estricto según controller.yaml: r1, d1, r2
+        # Respetamos el orden de controller.yaml: r1, d1, r2
         msg.data = [float(u_r1), float(u_d1), float(u_r2)]
         self.pub.publish(msg)
         
-        # Log cada 2 segundos
+        # Registramos información cada 2 segundos
         if int(t * 10) % 20 == 0:
             self.get_logger().info(
                 f"[T={t:.1f}s] Pos: r1(giro)={self.pos['r1']:.2f} rad | "

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==============================================================================
-# Script de Lanzamiento Rápido de la Simulación en Gazebo
+# Iniciamos la simulación en Gazebo
 # ==============================================================================
 
 set -e
@@ -8,12 +8,12 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-# Cargar entorno de ROS 2 si no está cargado
+# Cargamos el entorno de ROS 2 si aún no está cargado
 if [ -z "$ROS_DISTRO" ]; then
     source /opt/ros/humble/setup.bash
 fi
 
-# Cargar el workspace compilado
+# Cargamos el workspace compilado
 if [ -f "$WS_DIR/install/setup.bash" ]; then
     source "$WS_DIR/install/setup.bash"
 else

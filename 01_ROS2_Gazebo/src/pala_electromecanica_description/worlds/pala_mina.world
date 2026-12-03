@@ -1,10 +1,10 @@
 <?xml version="1.0" ?>
 <sdf version="1.6">
   <world name="pala_mina_world">
-    <!-- Plugin para manejar el estado de las entidades (requerido para teletransportar el cable) -->
+    <!-- Incluimos el plugin de estado de entidades para actualizar la postura del cable -->
     <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so"/>
 
-    <!-- Configuración del motor de física ODE -->
+    <!-- Configuramos el motor de física ODE -->
     <physics type="ode">
       <real_time_update_rate>1000.0</real_time_update_rate>
       <max_step_size>0.001</max_step_size>
@@ -24,12 +24,12 @@
       </ode>
     </physics>
 
-    <!-- Iluminación Solar de Mina a Cielo Abierto -->
+    <!-- Definimos la iluminación solar de la mina a cielo abierto -->
     <include>
       <uri>model://sun</uri>
     </include>
 
-    <!-- Iluminación de relleno frontal sobre el tajo -->
+    <!-- Añadimos iluminación de relleno frontal sobre el tajo -->
     <light type="directional" name="luz_banco_mina">
       <pose>-20 10 25 0 0.85 -0.5</pose>
       <diffuse>0.85 0.80 0.75 1</diffuse>
@@ -39,9 +39,9 @@
     </light>
 
     <!-- ================================================================= -->
-    <!-- 1. PISO SÓLIDO EXCLUSIVO PARA LAS ORUGAS (CON COLISIÓN)           -->
+    <!-- 1. Incorporamos un piso sólido con colisión para las orugas -->
     <!-- ================================================================= -->
-    <!-- Sostiene físicamente el tren de rodaje de la máquina en Z = 0    -->
+    <!-- Sostenemos el tren de rodaje de la máquina en Z = 0 -->
     <model name="plataforma_solida_orugas">
       <static>true</static>
       <pose>0.0 4.9 -0.25 0 0 0</pose>
@@ -83,10 +83,10 @@
     </model>
 
     <!-- ================================================================= -->
-    <!-- 2. TERRENO REALISTA DE MINA POR HEIGHTMAP (VISUAL ONLY)           -->
+    <!-- 2. Representamos el terreno de mina con un heightmap visual -->
     <!-- ================================================================= -->
-    <!-- Relieves reales con bancos aterrazados, talud rocoso y escombrera -->
-    <!-- CERO COLISIÓN: la pala puede cortar y extenderse sin interferencias-->
+    <!-- Representamos bancos aterrazados, talud rocoso y escombrera -->
+    <!-- Omitimos la colisión del terreno visual para permitir el corte y la extensión -->
     <model name="terreno_mina_heightmap">
       <static>true</static>
       <pose>0 0 0 0 0 0</pose>
@@ -118,21 +118,21 @@
     </model>
 
     <!-- ================================================================= -->
-    <!-- 3. CAMIONES MINEROS DE EXTRACCIÓN (CAEX) REALISTAS A AMBOS LADOS   -->
+    <!-- 3. Representamos camiones CAEX a ambos lados -->
     <!-- ================================================================= -->
-    <!-- Operación de carguío minero en doble lado ("Double Backing")       -->
-    <!-- Ambos camiones con escala 1:1 realista (ultra-class ~240-300 t)    -->
-    <!-- Colores: Neumáticos/Chasis grafito, Tolva CAT amarillo/naranja,    -->
-    <!-- Cabina/Escaleras amarillo maquinaria brillante.                    -->
-    <!-- Decorativos: static=true, sin masa ni colisiones.                  -->
+    <!-- Representamos el carguío en doble lado ("Double Backing") -->
+    <!-- Utilizamos ambos camiones a escala 1:1 (ultra-class ~240-300 t) -->
+    <!-- Asignamos grafito a neumáticos/chasis y amarillo/naranja a la tolva CAT, -->
+    <!-- y asignamos amarillo maquinaria brillante a cabina/escaleras. -->
+    <!-- Configuramos los camiones como decorativos: static=true, sin masa ni colisiones. -->
 
-    <!-- CAMIÓN IZQUIERDO (Giro de cabina de la pala a +90° = +1.5708 rad) -->
-    <!-- Estacionado en retroceso hacia -X, con la cabina mirando hacia +X (atrás de la pala) -->
+    <!-- Ubicamos el camión izquierdo para un giro de +90° = +1.5708 rad -->
+    <!-- Estacionamos el camión en retroceso hacia -X, con la cabina hacia +X (atrás de la pala) -->
     <model name="camion_minero_izquierdo">
       <static>true</static>
       <pose>0.0 -22.5 0.0 0 0 0</pose>
       <link name="link_camion_izq">
-        <!-- Chasis, ejes y neumáticos -->
+        <!-- Representamos el chasis, ejes y neumáticos -->
         <visual name="visual_chasis_izq">
           <geometry>
             <mesh>
@@ -147,7 +147,7 @@
           </material>
         </visual>
 
-        <!-- Tolva minera de volteo -->
+        <!-- Representamos la tolva minera de volteo -->
         <visual name="visual_tolva_izq">
           <geometry>
             <mesh>
@@ -162,7 +162,7 @@
           </material>
         </visual>
 
-        <!-- Cabina de operación, escaleras y pasamanos -->
+        <!-- Representamos la cabina de operación, escaleras y pasamanos -->
         <visual name="visual_cabina_izq">
           <geometry>
             <mesh>
@@ -179,13 +179,13 @@
       </link>
     </model>
 
-    <!-- CAMIÓN DERECHO (Giro de cabina de la pala a -90° = -1.5708 rad) -->
-    <!-- Estacionado en retroceso hacia -X, con la cabina mirando hacia +X (atrás de la pala) -->
+    <!-- Ubicamos el camión derecho para un giro de -90° = -1.5708 rad -->
+    <!-- Estacionamos el camión en retroceso hacia -X, con la cabina hacia +X (atrás de la pala) -->
     <model name="camion_minero_derecho">
       <static>true</static>
       <pose>0.0 22.5 0.0 0 0 0</pose>
       <link name="link_camion_der">
-        <!-- Chasis, ejes y neumáticos -->
+        <!-- Representamos el chasis, ejes y neumáticos -->
         <visual name="visual_chasis_der">
           <geometry>
             <mesh>
@@ -200,7 +200,7 @@
           </material>
         </visual>
 
-        <!-- Tolva minera de volteo -->
+        <!-- Representamos la tolva minera de volteo -->
         <visual name="visual_tolva_der">
           <geometry>
             <mesh>
@@ -215,7 +215,7 @@
           </material>
         </visual>
 
-        <!-- Cabina de operación, escaleras y pasamanos -->
+        <!-- Representamos la cabina de operación, escaleras y pasamanos -->
         <visual name="visual_cabina_der">
           <geometry>
             <mesh>
@@ -232,7 +232,7 @@
       </link>
     </model>
 
-    <!-- Configuración inicial de la cámara en Gazebo -->
+    <!-- Configuramos la vista inicial de la cámara en Gazebo -->
     <gui fullscreen="0">
       <camera name="camara_mina">
         <pose>28.0 0.0 20.0 0 0.42 3.14159</pose>

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="camion_minero">
 
-  <!-- Materiales para RViz y visualización -->
+  <!-- Definimos los materiales para RViz y visualización -->
   <material name="chasis_neumaticos">
     <color rgba="0.12 0.12 0.12 1.0"/>
   </material>
@@ -14,7 +14,7 @@
     <color rgba="1.00 0.75 0.05 1.0"/>
   </material>
 
-  <!-- Macro reutilizable para instanciar un camión minero en cualquier pose -->
+  <!-- Definimos una macro reutilizable para instanciar el camión minero en distintas poses -->
   <xacro:macro name="camion_minero_macro" params="prefix parent *origin">
     
     <joint name="${prefix}_joint_fijo" type="fixed">
@@ -24,7 +24,7 @@
     </joint>
 
     <link name="${prefix}_link">
-      <!-- 1. Chasis, ejes y neumáticos (gris oscuro/negro) -->
+      <!-- 1. Representamos el chasis, los ejes y los neumáticos en gris oscuro/negro -->
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
@@ -33,7 +33,7 @@
         <material name="chasis_neumaticos"/>
       </visual>
 
-      <!-- 2. Tolva de descarga (amarillo/naranja minero) -->
+      <!-- 2. Representamos la tolva en amarillo/naranja minero -->
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
@@ -42,7 +42,7 @@
         <material name="tolva_amarillo_minero"/>
       </visual>
 
-      <!-- 3. Cabina de operación, pasamanos y escaleras (amarillo maquinaria) -->
+      <!-- 3. Representamos la cabina, pasamanos y escaleras en amarillo maquinaria -->
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
@@ -52,7 +52,7 @@
       </visual>
     </link>
 
-    <!-- Propiedades Gazebo del enlace estático decorativo -->
+    <!-- Definimos las propiedades del enlace estático decorativo en Gazebo -->
     <gazebo reference="${prefix}_link">
       <static>true</static>
     </gazebo>

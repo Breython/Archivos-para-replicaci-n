@@ -1,7 +1,7 @@
 #!/bin/bash
 # ==============================================================================
-# Script de Instalación de Dependencias y Compilación Automática
-# Proyecto: Simulación de Pala Electromecánica Minera en ROS 2 y Gazebo
+# Instalamos las dependencias y compilamos el paquete
+# Preparamos nuestro proyecto de simulación de pala electromecánica minera en ROS 2 y Gazebo
 # ==============================================================================
 
 set -e
@@ -10,7 +10,7 @@ echo "======================================================================"
 echo "    INSTALADOR Y COMPILADOR - PALA ELECTROMECÁNICA MINERA ROS 2"
 echo "======================================================================"
 
-# 1. Verificar distribución ROS 2
+# 1. Verificamos la distribución ROS 2
 if [ -z "$ROS_DISTRO" ]; then
     if [ -f "/opt/ros/humble/setup.bash" ]; then
         echo "[INFO] Cargando ROS 2 Humble..."
@@ -24,7 +24,7 @@ else
     echo "[INFO] ROS 2 detectado: $ROS_DISTRO"
 fi
 
-# 2. Instalar paquetes y dependencias necesarias mediante APT
+# 2. Instalamos los paquetes y dependencias mediante APT
 echo "[INFO] Instalando dependencias de ROS 2, Gazebo y Controladores..."
 sudo apt-get update -y
 sudo apt-get install -y \
@@ -39,14 +39,14 @@ sudo apt-get install -y \
     ros-$ROS_DISTRO-joint-state-broadcaster \
     ros-$ROS_DISTRO-forward-command-controller
 
-# 3. Detectar directorio raíz del workspace (padre de src)
+# 3. Detectamos el directorio raíz del workspace (padre de src)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 echo "[INFO] Directorio del Workspace: $WS_DIR"
 cd "$WS_DIR"
 
-# 4. Compilar con colcon
+# 4. Compilamos con colcon
 echo "[INFO] Compilando paquetes con colcon..."
 colcon build --symlink-install
 

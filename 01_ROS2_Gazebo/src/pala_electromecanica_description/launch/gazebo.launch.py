@@ -12,13 +12,13 @@ def generate_launch_description():
     pkg_share = get_package_share_directory(pkg_name)
     pkg_prefix = get_package_prefix(pkg_name)
     
-    # Exportar rutas de modelos a Gazebo (NO tocar GAZEBO_RESOURCE_PATH para no romper los shaders de Gazebo)
+    # Exportamos las rutas de modelos a Gazebo sin modificar GAZEBO_RESOURCE_PATH para preservar los shaders
     env_gazebo_model_path = SetEnvironmentVariable(
         name='GAZEBO_MODEL_PATH',
         value=os.path.join(pkg_prefix, 'share')
     )
     
-    # Ruta del archivo de mundo y resolución dinámica de la ruta del heightmap y mallas del camión
+    # Localizamos el mundo y resolvemos las rutas del heightmap y las mallas del camión
     world_src = os.path.join(pkg_share, 'worlds', 'pala_mina.world')
     heightmap_img = os.path.join(pkg_share, 'materials', 'textures', 'heightmap_mina.png')
     camion_dir = os.path.join(pkg_share, 'meshes', 'camion')
@@ -27,13 +27,13 @@ def generate_launch_description():
         with open(world_src, 'r') as f:
             world_content = f.read()
         
-        # Sustituye la ruta del heightmap por la ruta absoluta local en la máquina actual
+        # Sustituimos la ruta del heightmap por la ruta absoluta de la máquina actual
         world_content_local = re.sub(
             r'<uri>.*heightmap_mina\.png</uri>',
             f'<uri>file://{heightmap_img}</uri>',
             world_content
         )
-        # Sustituye cualquier malla de camión por su ruta absoluta local
+        # Sustituimos las rutas de las mallas del camión por sus rutas absolutas locales
         world_content_local = re.sub(
             r'<uri>.*meshes/camion/([^<]+)</uri>',
             f'<uri>file://{camion_dir}/\\1</uri>',
@@ -46,15 +46,15 @@ def generate_launch_description():
         print(f"[WARN] Error al resolver ruta local de mundo, usando original: {e}")
         world_file = world_src
 
-    # Procesar URDF/Xacro con colores amarillo y negro
+    # Procesamos el URDF/Xacro con los colores amarillo y negro
     xacro_file = os.path.join(pkg_share, 'urdf', 'pala_electromecanica.xacro')
     doc = xacro.parse(open(xacro_file))
     xacro.process_doc(doc)
-    # Sanitizar XML eliminando comentarios para evitar errores en rcl argument parser
+    # Eliminamos los comentarios del XML para evitar errores en el analizador de argumentos de rcl
     clean_xml = re.sub(r'<!--.*?-->', '', doc.toxml(), flags=re.DOTALL)
     robot_description = {'robot_description': clean_xml}
 
-    # Nodos de publicación de estado del robot
+    # Definimos los nodos de publicación del estado del robot
     node_robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
@@ -62,7 +62,7 @@ def generate_launch_description():
         parameters=[robot_description, {'use_sim_time': True}]
     )
 
-    # Spawn de la pala minera en Gazebo
+    # Insertamos la pala minera en Gazebo
     spawn_entity = Node(
         package='gazebo_ros',
         executable='spawn_entity.py',
@@ -70,7 +70,7 @@ def generate_launch_description():
         output='screen'
     )
 
-    # Controladores de ROS 2 usando spawner estándar de controller_manager
+    # Activamos los controladores ROS 2 con el spawner de controller_manager
     load_joint_state_broadcaster = Node(
         package='controller_manager',
         executable='spawner',
@@ -85,7 +85,7 @@ def generate_launch_description():
         output='screen'
     )
 
-    # Nodo de cinemática y visualización dinámica del cable de levante (actualiza y reaparece cada 0.16s)
+    # Incluimos el nodo de cinemática y visualización del cable de levante, con comprobación de longitud cada 0.16 s
     node_cable = Node(
         package='pala_electromecanica_description',
         executable='cable_node.py',
@@ -94,7 +94,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         env_gazebo_model_path,
-        # Lanzamiento de Gazebo con el mundo de mina a cielo abierto
+        # Lanzamos Gazebo con el mundo de mina a cielo abierto
         ExecuteProcess(
             cmd=['gazebo', '--verbose', world_file, '-s', 'libgazebo_ros_init.so', '-s', 'libgazebo_ros_factory.so'],
             output='screen'

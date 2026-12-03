@@ -124,19 +124,18 @@
   </joint>
 
   
-  <!-- Eslabón de la Pluma (Frame {2} - Pie de Pluma) -->
-  <!-- Marco auxiliar D-H: la masa de la pluma pertenece a caceta_link_1.
-       No forma parte de la cadena fisica entre la cabina y el soporte. -->
+  <!-- Definimos el marco de la pluma (Frame {2}, pie de pluma) -->
+  <!-- Utilizamos un marco auxiliar D-H. Asignamos la masa de la pluma a caceta_link_1 y no incorporamos este marco a la cadena física entre cabina y soporte. -->
   <link name="pluma_link"/>
 
-  <!-- Articulación Fija en el Pie de la Pluma (Frame {2}) -->
+  <!-- Fijamos la articulación en el pie de la pluma (Frame {2}) -->
   <joint name="joint_pie_pluma" type="fixed">
     <origin xyz="-4.870000 0.031614 0.521800" rpy="0 -2.175038 0" />
     <parent link="caceta_link_1" />
     <child link="pluma_link" />
   </joint>
 
-  <!-- Articulación Shipper Shaft (Elevación Saddle Block / Frame {3}) -->
+  <!-- Definimos la articulación shipper shaft (elevación del saddle block, Frame {3}) -->
   <joint name="r2" type="revolute">
     <origin xyz="-10.149940544056 0.031614000000 8.169654515648" rpy="0 0 0" />
     <parent link="caceta_link_1" />
