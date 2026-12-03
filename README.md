@@ -2,7 +2,7 @@
 
 **Autores:** Breython Henner Arana Puma y Luis Fernando Checasaca Zevallos.
 
-Repositorio de material suplementario para la reproducción de los modelos y experimentos de cosimulación MATLAB/Simulink–ROS 2/Gazebo descritos en el artículo. Se incluye el modelo geométrico y dinámico de la pala, los accionamientos equivalentes, los controladores Backstepping y los registros de simulación.
+En este repositorio compartimos el material suplementario para reproducir los modelos y experimentos de cosimulación MATLAB/Simulink–ROS 2/Gazebo de nuestro artículo. Incluimos el modelo geométrico y dinámico de la pala, los accionamientos equivalentes, los controladores Backstepping y los registros de simulación.
 
 ## 1. Estructura del repositorio
 
@@ -19,7 +19,7 @@ Repositorio de material suplementario para la reproducción de los modelos y exp
     └── pruebas_preliminares/    # Registros de desarrollo, no definitivos
 ```
 
-Los archivos `.slx` son las implementaciones de referencia de cada experimento. Los parámetros efectivos se almacenan en el **Model Workspace** de cada modelo y los algoritmos de control, terreno, accionamientos y energía se encuentran incorporados en sus bloques **MATLAB Function**. Los archivos `.m` externos de las carpetas de control incluyen funciones dinámicas necesarias y copias auxiliares de desarrollo que pueden corresponder a revisiones anteriores de los bloques internos. En caso de discrepancia entre una copia auxiliar y un bloque integrado, prevalece el contenido del SLX. No ejecutar `Parametros_Integralp3.m` como paso de inicialización ni reemplazar los bloques internos por copias externas para reproducir estos casos.
+Utilizamos los archivos `.slx` como implementaciones de referencia de cada experimento. Almacenamos los parámetros efectivos en el **Model Workspace** de cada modelo e incorporamos los algoritmos de control, terreno, accionamientos y energía en sus bloques **MATLAB Function**. Incluimos en las carpetas de control funciones dinámicas necesarias y copias auxiliares de desarrollo en formato `.m`, que pueden corresponder a revisiones anteriores de los bloques internos. En caso de discrepancia entre una copia auxiliar y un bloque integrado, prevalece el contenido del SLX. No ejecutar `Parametros_Integralp3.m` como paso de inicialización ni reemplazar los bloques internos por copias externas para reproducir estos casos.
 
 ## 2. Entorno de cosimulación
 
@@ -105,7 +105,7 @@ Las funciones generadas de inercia, Coriolis y gravedad se encuentran en `02_Mod
 | Robustez nominal | `robustez` | [`backes_int_robustez.slx`](03_Control/robustez/backes_int_robustez.slx) | [`robusto0.mat`](03_Control/robustez/robusto0.mat) |
 | Robustez +10 % | `robustez` | [`backes_int_robustez.slx`](03_Control/robustez/backes_int_robustez.slx) | [`out1robusto10.mat`](03_Control/robustez/out1robusto10.mat) |
 
-Para la ablación también se dispone de `03_Control/ablacion_ki0/out1.mat`, correspondiente al registro integral de referencia. Los nombres de los archivos `out1.mat` se repiten en diferentes carpetas; deben identificarse siempre por su ruta completa. Los registros preliminares de +10 % y +20 % se conservan en [`03_Control/robustez/pruebas_preliminares`](03_Control/robustez/pruebas_preliminares/README.md), separados de los registros definitivos.
+Para la ablación también incluimos `03_Control/ablacion_ki0/out1.mat`, correspondiente al registro integral de referencia. Los nombres de los archivos `out1.mat` se repiten en diferentes carpetas; deben identificarse siempre por su ruta completa. Conservamos los registros preliminares de +10 % y +20 % en [`03_Control/robustez/pruebas_preliminares`](03_Control/robustez/pruebas_preliminares/README.md), separados de los registros definitivos.
 
 Las ganancias de las tres coordenadas activas, en orden giro, elevación y empuje, son:
 
@@ -116,7 +116,7 @@ Las ganancias de las tres coordenadas activas, en orden giro, elevación y empuj
 | Ablación | diag(2.66, 4, 8.5) | 0 | diag(10, 10, 65) |
 | Robustez | diag(2.66, 4, 8.5) | diag(1.77, 4, 7) | diag(10, 10, 65) |
 
-Algunas interfaces internas conservan vectores de cuatro componentes por compatibilidad. La segunda coordenada permanece restringida y no participa en el control; las coordenadas activas se extraen mediante los índices `[1,3,4]`.
+Conservamos vectores de cuatro componentes en algunas interfaces internas por compatibilidad. La segunda coordenada permanece restringida y no participa en el control; las coordenadas activas se extraen mediante los índices `[1,3,4]`.
 
 ## 6. Ejecución de cada modelo
 
@@ -152,7 +152,7 @@ Para el caso perturbado:
 gamma_F = 1.10;
 ```
 
-El modelo publicado está guardado en la configuración nominal. Realizar ambas ejecuciones por separado y conservar los demás parámetros y ganancias. Utilizar una copia del modelo si se desea mantener intacta la versión nominal del repositorio.
+Publicamos el modelo guardado en la configuración nominal. Realizar ambas ejecuciones por separado y conservar los demás parámetros y ganancias. Utilizar una copia del modelo si se desea mantener intacta la versión nominal del repositorio.
 
 La perturbación nominal compensada por el controlador y la perturbación real incorporada al comando enviado a Gazebo se calculan separadamente:
 
@@ -161,29 +161,32 @@ tau_terreno      = Q_corte + Q_peso;
 tau_terreno_real = gamma_F*Q_corte + Q_peso;
 ```
 
-Solo se incrementa la resistencia al corte. El peso de la carga y la estimación nominal del controlador permanecen sin ese incremento. Para el caso perturbado, el residual no compensado equivale a `0.10*Q_corte`.
+Incrementamos únicamente la resistencia al corte. El peso de la carga y la estimación nominal del controlador permanecen sin ese incremento. Para el caso perturbado, el residual no compensado equivale a `0.10*Q_corte`.
 
-Los registros utilizados para la comparación nominal/+10 % son `robusto0.mat` y `out1robusto10.mat`, respectivamente.
+Utilizamos los registros `robusto0.mat` y `out1robusto10.mat` para la comparación nominal/+10 %, respectivamente.
 
 ### 7.1. Tolerancias de llegada y trazabilidad de las pruebas
 
-El bloque interno `generador_trayectorias` aplica las siguientes tolerancias en el orden giro, elevación y empuje:
+Durante el desarrollo de las pruebas de robustez, identificamos dificultades para completar las transiciones entre fases cuando las desviaciones de seguimiento impedían cumplir las tolerancias de llegada. Por ello, incorporamos al generador de trayectorias una lógica de flexibilización que habilita tolerancias secundarias después de 8 s de espera, sin modificar la formulación de la ley de control Backstepping.
+
+En el bloque interno `generador_trayectorias` utilizamos las siguientes tolerancias, en el orden giro, elevación y empuje:
 
 | Magnitud | Base | Secundaria tras 8 s de espera |
 |---|---|---|
 | Posición (rad, rad, m) | [0.08, 0.08, 0.20] | [0.12, 0.12, 0.45] |
 | Velocidad (rad/s, rad/s, m/s) | [0.02, 0.02, 0.05] | [0.04, 0.04, 0.06] |
 
-El tiempo base de asentamiento es de 2 s. La flexibilización se aplica a las condiciones de transición del generador; no sustituye la comprobación de llegada del bloque de terreno para iniciar la descarga. Estos parámetros están presentes en los cuatro modelos SLX publicados. Para comparar los escenarios de robustez, se conserva la misma configuración y solo se modifica `gamma_F`.
+Establecemos un tiempo base de asentamiento de 2 s. Aplicamos la flexibilización a las condiciones de transición del generador, sin sustituir la comprobación de llegada del bloque de terreno para iniciar la descarga. Incorporamos estos parámetros en los cuatro modelos SLX publicados. Para reproducir la comparación de robustez, se debe mantener la misma configuración y variar únicamente `gamma_F`.
 
-Los registros `out1robustez10.mat` y `out1robustez20.mat` corresponden, según el historial de desarrollo de los autores, a pruebas preliminares anteriores a dicha flexibilización, con ciclos incompletos y material residual. Se conservan, sin modificar sus datos, en la [carpeta de pruebas preliminares](03_Control/robustez/pruebas_preliminares/README.md), donde se detallan su procedencia conocida y las limitaciones de su trazabilidad. La prueba preliminar del 20 % también presenta saturación. La evaluación definitiva del artículo se limita al par nominal/+10 %; no se afirma éxito para +20 %.
+Durante las pruebas preliminares obtuvimos ciclos incompletos con material residual en los registros `out1robustez10.mat` y `out1robustez20.mat`, anteriores a la incorporación de dicha flexibilización. En la prueba preliminar del 20 % también registramos saturación. Conservamos ambos archivos sin modificar sus datos en la [carpeta de pruebas preliminares](03_Control/robustez/pruebas_preliminares/README.md), donde detallamos su procedencia y las limitaciones de su trazabilidad.
 
+Limitamos la evaluación definitiva del artículo al par nominal/+10 %. No afirmamos que la configuración definitiva complete satisfactoriamente los ciclos ante un incremento del 20 %.
 
 ## 8. Criterios de medición y análisis de los resultados
 
 Los bloques internos `Actuadores_Pala` y `Potencia_aplicada` implementan la conversión de esfuerzos, los límites de par/potencia, las eficiencias de transmisión y la potencia eléctrica estimada. La fuerza efectiva de empuje incorpora la contribución axial del cable. La potencia mecánica se obtiene del par efectivo del motor y su velocidad angular.
 
-La potencia instantánea se calcula también durante el posicionamiento inicial; la acumulación de energía se restringe a la etapa operativa de dos ciclos. Se utilizan las mismas convenciones y criterios de medición para las configuraciones comparadas. La energía potencialmente regenerable no constituye una medición de energía efectivamente recuperada en una máquina real.
+Calculamos la potencia instantánea también durante el posicionamiento inicial y restringimos la acumulación de energía a la etapa operativa de dos ciclos. Utilizamos las mismas convenciones y criterios de medición para las configuraciones comparadas. La energía potencialmente regenerable no constituye una medición de energía efectivamente recuperada en una máquina real.
 
 Los archivos `.mat` permiten consultar los registros de las ejecuciones originales sin volver a ejecutar la cosimulación. Para inspeccionar las variables almacenadas, por ejemplo, desde la raíz del repositorio:
 
@@ -195,11 +198,11 @@ registro = load(archivo);
 
 El análisis debe conservar las definiciones, unidades y ventanas temporales de los indicadores especificados en el artículo. Deben distinguirse la comparación principal entre controladores sintonizados independientemente, la ablación con ganancias proporcional y derivativa idénticas, y la prueba de sensibilidad con resistencia adicional no compensada.
 
-La reconstrucción automática de todas las figuras, tablas e indicadores requiere asimismo los scripts de posprocesamiento empleados para generar los resultados del artículo. Los modelos y registros de simulación se suministran en las carpetas anteriores; consultar los scripts de análisis cuando estén disponibles como material suplementario.
+La reconstrucción automática de todas las figuras, tablas e indicadores requiere asimismo los scripts de posprocesamiento empleados para generar los resultados del artículo. Compartimos los modelos y registros de simulación en las carpetas anteriores; consultar los scripts de análisis cuando estén disponibles como material suplementario.
 
 ## 9. Alcance y limitaciones
 
-El modelo es una representación equivalente para evaluación mediante cosimulación. No incorpora inercias de los rotores ni las contribuciones inerciales de la carga útil en las matrices nominales; el efecto gravitatorio del material se incorpora como esfuerzo externo. Los rendimientos se consideran constantes, los límites de los accionamientos son estimados y la resistencia del terreno se modela mediante una ley equivalente sin calibración geotécnica experimental.
+Desarrollamos una representación equivalente para evaluación mediante cosimulación. No incorporamos inercias de los rotores ni las contribuciones inerciales de la carga útil en las matrices nominales; representamos el efecto gravitatorio del material como esfuerzo externo. Consideramos rendimientos constantes, límites estimados de los accionamientos y una ley equivalente de resistencia del terreno sin calibración geotécnica experimental.
 
 La demostración de estabilidad corresponde al modelo nominal en tiempo continuo bajo las hipótesis del artículo. Los resultados de sensibilidad se restringen a los escenarios evaluados y no constituyen una demostración formal de estabilidad robusta ante perturbaciones arbitrarias. Las diferencias en el instante de recepción de los estados y en las transiciones de fase pueden producir variaciones entre ejecuciones de cosimulación.
 
