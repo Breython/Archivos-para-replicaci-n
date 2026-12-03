@@ -216,12 +216,12 @@ I=leer_caso(ai); N=leer_caso(an); A=leer_caso(aa);
 [n,i]=metricas_caso(I); [~,r]=metricas_caso(N); [~,a]=metricas_caso(A);
 T=table(n,i,r,variacion(i,r),a,variacion(i,a),'VariableNames',{'Indicador','Integral','Reajustado','Delta_R_pct','Ablacion','Delta_A_pct'});
 writetable(T,fullfile(carpeta,'Comparacion_Controladores.csv')); disp(T);
-% Referencias redondeadas del Cuadro XI (Reduccion_paper(3)).
+% Referencias redondeadas del Cuadro XI (Reduccion_paper(20261203-192952)).
 % No se sustituyen resultados calculados por los valores publicados.
 filas=[1:9,10,11,13:15,16:18,19:25];
 refI=[.002165 .001824 .013568 .009620 .007255 .054243 .000106 .000317 .000251 235.89 200.13 4759.1 8616.2 2619.3 0 0 0 1000.64 669.21 10.1042 4.2653 3.9667 6.1375 39.26]';
-refR=[.003307 .020207 .015764 NaN NaN NaN NaN .020441 NaN NaN NaN 4762.7 8562.9 3756.7 0 0 0 977.40 663.46 9.7908 4.2061 3.9117 5.8791 39.95]';
-refA=[.017842 .032770 .336054 .033432 .070678 .465883 .000682 .007706 .092214 308.05 264.32 4727.6 9723.7 2681.7 0 0 0 1045.94 1080.67 10.2922 NaN 6.4397 3.8525 NaN]';
+refR=[.003307 .020207 .015764 .007680 .030268 .056714 .001480 .020441 .000297 235.74 200.07 4762.7 8562.9 3756.7 0 0 0 977.40 663.46 9.7908 4.2061 3.9117 5.8791 39.95]';
+refA=[.017842 .032770 .336054 .033432 .070678 .465883 .000682 .007706 .092214 308.05 264.32 4727.6 9723.7 2681.7 0 0 0 1045.94 1080.67 10.2922 6.9244 6.4397 3.8525 62.57]';
 % Media unidad de redondeo, con pequeno margen por representacion binaria.
 tol=[repmat(5.01e-7,1,9),.00501,.00501,.0501,.0501,.0501,.00501,.00501,.00501,.00501,.00501,.0000501,.0000501,.0000501,.0000501,.00501]';
 verificar_referencias(n(filas),i(filas),refI,tol,carpeta,'Integral');
